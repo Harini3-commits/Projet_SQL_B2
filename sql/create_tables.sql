@@ -77,3 +77,12 @@ CREATE TABLE paiement (
     FOREIGN KEY (id_vehicule) REFERENCES vehicule(id_vehicule)
 );
 
+CREATE TABLE maintenance (
+  id_maintenance   INT PRIMARY KEY,
+  id_vehicule      INT NOT NULL,
+  date_intervention TIMESTAMP NOT NULL,
+  description      TEXT,
+  CONSTRAINT fk_maintenance_vehicule
+    FOREIGN KEY (id_vehicule) REFERENCES vehicule(id_vehicule)
+);
+
