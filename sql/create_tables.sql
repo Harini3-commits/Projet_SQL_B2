@@ -15,3 +15,13 @@ CREATE TABLE vehicule (
   localisation VARCHAR(100) NOT NULL
 );
 
+-- Table STATION
+CREATE TABLE station (
+  id_station SERIAL PRIMARY KEY,
+  nom VARCHAR(100) NOT NULL,
+  adresse TEXT NOT NULL,
+  latitude NUMERIC(9,6),
+  longitude NUMERIC(9,6),
+  capacite INT
+);
+
