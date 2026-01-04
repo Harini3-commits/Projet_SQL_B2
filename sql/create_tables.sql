@@ -14,7 +14,7 @@ CREATE TABLE vehicule (
 
 CREATE TABLE station (
   id_station SERIAL PRIMARY KEY,
-  nom VARCHAR(20) NOT NULL,
+  nom VARCHAR(100) NOT NULL,
   adresse TEXT NOT NULL,
   latitude NUMERIC(9,6),
   longitude NUMERIC(9,6),
