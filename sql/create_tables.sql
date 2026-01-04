@@ -15,21 +15,3 @@ CREATE TABLE vehicule (
   localisation VARCHAR(100) NOT NULL
 );
 
--- Table STATION
-CREATE TABLE station (
-  id_station SERIAL PRIMARY KEY,
-  nom VARCHAR(100) NOT NULL,
-  adresse TEXT NOT NULL,
-  latitude NUMERIC(9,6),
-  longitude NUMERIC(9,6),
-  capacite INT
-);
-
--- Table BORNE
-CREATE TABLE borne (
-  id_borne SERIAL PRIMARY KEY,
-  id_station INT NOT NULL,
-  statut VARCHAR(20) NOT NULL,
-  CONSTRAINT fk_borne_station
-    FOREIGN KEY (id_station) REFERENCES station(id_station)
-);
