@@ -85,4 +85,3 @@ CREATE TABLE maintenance (
   CONSTRAINT fk_maintenance_vehicule
     FOREIGN KEY (id_vehicule) REFERENCES vehicule(id_vehicule)
 );
-
