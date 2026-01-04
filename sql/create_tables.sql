@@ -1,11 +1,7 @@
--- Projet SQL B2 - cIAra Mobility
--- Script de création des tables PostgreSQL
-
--- Table VEHICULE (véhicules électriques)
 CREATE TABLE vehicule (
   id_vehicule INT PRIMARY KEY,
   type VARCHAR(50) NOT NULL,
-  marque VARCHAR(50) NOT NULL,
+  marque VARCHAR(20) NOT NULL,
   modele VARCHAR(50) NOT NULL,
   annee INT NOT NULL,
   energie VARCHAR(20) NOT NULL,
@@ -16,17 +12,15 @@ CREATE TABLE vehicule (
   localisation VARCHAR(100) NOT NULL
 );
 
--- Table STATION
 CREATE TABLE station (
   id_station SERIAL PRIMARY KEY,
-  nom VARCHAR(100) NOT NULL,
+  nom VARCHAR(20) NOT NULL,
   adresse TEXT NOT NULL,
   latitude NUMERIC(9,6),
   longitude NUMERIC(9,6),
   capacite INT
 );
 
--- Table BORNE
 CREATE TABLE borne (
   id_borne   SERIAL PRIMARY KEY,
   id_station INT NOT NULL,
@@ -35,8 +29,6 @@ CREATE TABLE borne (
     FOREIGN KEY (id_station) REFERENCES station(id_station)
 );
 
-
--- Table CLIENT
 CREATE TABLE client (
     id_client  SERIAL PRIMARY KEY,
     nom        VARCHAR(100) NOT NULL,
@@ -46,14 +38,12 @@ CREATE TABLE client (
     adresse    VARCHAR(255)
 );
 
--- Table TECHNICIEN
 CREATE TABLE technicien (
   id_technicien INT PRIMARY KEY,
   nom           VARCHAR(100) NOT NULL,
   specialite    VARCHAR(100)
 );
 
--- Table LOCATION
 CREATE TABLE location (
   id_location INT PRIMARY KEY,
   id_vehicule INT NOT NULL,
@@ -64,7 +54,6 @@ CREATE TABLE location (
     FOREIGN KEY (id_vehicule) REFERENCES vehicule(id_vehicule)
 );
 
--- Table RESERVATION
 CREATE TABLE reservation (
   id_reservation INT PRIMARY KEY,
   id_client      INT NOT NULL,
@@ -76,7 +65,6 @@ CREATE TABLE reservation (
     FOREIGN KEY (id_vehicule) REFERENCES vehicule(id_vehicule)
 );
 
--- Table PAIEMENT
 CREATE TABLE paiement (
   id_paiement   INT PRIMARY KEY,
   id_client     INT NOT NULL,
