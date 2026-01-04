@@ -25,3 +25,12 @@ CREATE TABLE station (
   capacite INT
 );
 
+-- Table BORNE
+CREATE TABLE borne (
+  id_borne SERIAL PRIMARY KEY,
+  id_station INT NOT NULL,
+  statut VARCHAR(20) NOT NULL,
+  CONSTRAINT fk_borne_station
+    FOREIGN KEY (id_station) REFERENCES station(id_station)
+);
+
