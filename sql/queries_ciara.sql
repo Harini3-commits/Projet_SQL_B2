@@ -91,3 +91,94 @@ FROM station s
 LEFT JOIN borne b ON s.id_station = b.id_station
 GROUP BY s.id_station, s.nom
 ORDER BY nb_bornes_total DESC;
+
+-- 7.1 Vue des locations avec véhicule et client (corrigée)
+CREATE OR REPLACE VIEW vue_locations_detaillees AS
+SELECT l.id_location,
+       l.date_debut,
+       l.date_fin,
+       l.statut,
+       v.id_vehicule,
+       v.marque,
+       v.modele,
+       v.type,
+       c.id_client,
+       c.nom AS nom_client,
+       c.prenom AS prenom_client
+FROM location l
+JOIN vehicule v   ON l.id_vehicule = v.id_vehicule
+JOIN reservation r ON r.id_vehicule = v.id_vehicule
+JOIN client   c   ON c.id_client = r.id_client;
+
+-- 7.2 Utilisation de la vue : liste des locations terminées
+SELECT *
+FROM vue_locations_detaillees
+WHERE statut = 'Terminée';
+
+-- 8.1 Fonction de calcul du coût selon durée et type
+CREATE OR REPLACE FUNCTION calculer_cout_location(p_id_location INT)
+RETURNS NUMERIC(10,2) AS $$
+DECLARE
+    v_type        VARCHAR(50);
+    v_date_debut  TIMESTAMP;
+    v_date_fin    TIMESTAMP;
+    v_duree_heures NUMERIC;
+    v_tarif_horaire NUMERIC;
+BEGIN
+    SELECT v.type, l.date_debut, l.date_fin
+    INTO   v_type, v_date_debut, v_date_fin
+    FROM location l
+    JOIN vehicule v ON l.id_vehicule = v.id_vehicule
+    WHERE l.id_location = p_id_location;
+    IF v_date_fin IS NULL THEN
+        RETURN 0;
+    END IF;
+    v_duree_heures := EXTRACT(EPOCH FROM (v_date_fin - v_date_debut)) / 3600;
+    IF v_type = 'Voiture' THEN
+        v_tarif_horaire := 10;
+    ELSIF v_type = 'Trottinette' THEN
+        v_tarif_horaire := 5;
+    ELSE
+        v_tarif_horaire := 8;
+    END IF;
+
+    RETURN ROUND(v_duree_heures * v_tarif_horaire, 2);
+END;
+$$ LANGUAGE plpgsql;
+--Test avec SELECT
+SELECT calculer_cout_location(1) AS cout_location_1;
+SELECT calculer_cout_location(2) AS cout_location_2;
+SELECT calculer_cout_location(3) AS cout_location_3;
+
+
+-- 8.2 Fonction de trigger pour mettre à jour le statut du véhicule
+CREATE OR REPLACE FUNCTION maj_statut_vehicule_apres_location()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW.statut = 'Terminée' THEN
+        UPDATE vehicule
+        SET statut = 'Disponible'
+        WHERE id_vehicule = NEW.id_vehicule;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+--création du trigger dans location
+CREATE TRIGGER trig_maj_statut_vehicule
+AFTER UPDATE ON location
+FOR EACH ROW
+EXECUTE FUNCTION maj_statut_vehicule_apres_location();
+--Tester le trigger
+SELECT id_vehicule, statut
+FROM vehicule
+WHERE id_vehicule = 5;
+--Mets à jour la location correspondante en Terminée
+UPDATE location
+SET statut = 'Terminée'
+WHERE id_location = 2;
+--Vérification du trigger si il fonctionne bien 
+SELECT id_vehicule, statut
+FROM vehicule
+WHERE id_vehicule = 5;
